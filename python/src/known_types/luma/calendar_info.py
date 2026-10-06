@@ -46,7 +46,7 @@ class CalendarInfo(BaseModel):
     tax_config: str | None = None  # null,
     tiktok_handle: str | None = None  # null,
     timezone: str | None = None  # "America/New_York",
-    tint_color: str  # "#6bb2c1",
+    tint_color: str | None = None  # "#6bb2c1",
     track_meta_ads_from_luma: bool  # false,
     twitter_handle: str | None = None  # "openclaw",
     verified_at: datetime | None = None  # "2026-02-09T18:10:45.762Z",

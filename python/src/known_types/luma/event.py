@@ -56,7 +56,7 @@ class Event(BaseModel):
     sold_out: bool  # false,
     locale: str | None = None  # "en",
     theme_meta: dict[str, Any]  # { "theme": "legacy" },
-    tint_color: str  # "#f8f4f0",
+    tint_color: str | None = None  # "#f8f4f0",
     can_register_for_multiple_tickets: bool  # false,
     font_title: str | None = None  # "new-spirit",
     description_mirror: dict[str, Any] | None = (
