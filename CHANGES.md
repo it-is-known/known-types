@@ -11,6 +11,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   as older accounts such as `Nek-` and `foo--bar` do.
 - Admit Telegram handles of 1–3 characters, such as Telegram's own `@gif`
   bot, and reject two underscores in a row, as Telegram's TDLib does.
+- Admit WhatsApp handles that start with a digit or an underscore, as Meta
+  requires a letter anywhere, not first, and reject all the domain endings
+  that Meta lists, such as `.org` and `.edu`.
 
 ## 0.1.5 - 2026-09-13
 ### Changed
