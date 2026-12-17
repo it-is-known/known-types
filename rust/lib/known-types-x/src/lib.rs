@@ -29,7 +29,7 @@
 //!
 //! ```toml
 //! [dependencies]
-//! known-types-x = { version = "0.1", default-features = false, features = ["alloc", "serde"] }
+//! known-types-x = { version = "0.2", default-features = false, features = ["alloc", "serde"] }
 //! serde_json = { version = "1", default-features = false, features = ["alloc"] }
 //! ```
 //!
@@ -53,7 +53,7 @@
 //!
 //! ```toml
 //! [dependencies]
-//! known-types-x = { version = "0.1", default-features = false, features = ["async-graphql"] }
+//! known-types-x = { version = "0.2", default-features = false, features = ["async-graphql"] }
 //! async-graphql = { version = "7.2", default-features = false }
 //! ```
 //!
@@ -115,7 +115,7 @@
 //!
 //! ```toml
 //! [dependencies]
-//! known-types-x = { version = "0.1", default-features = false, features = ["sqlx-postgres"] }
+//! known-types-x = { version = "0.2", default-features = false, features = ["sqlx-postgres"] }
 //! sqlx = { version = "0.9", default-features = false, features = ["postgres", "runtime-tokio"] }
 //! ```
 //!

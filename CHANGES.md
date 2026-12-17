@@ -5,24 +5,35 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## Unreleased
+## 0.2.0 - 2026-12-17
 ### Changed
-- Admit legacy GitHub handles that end in a hyphen or have two in a row,
-  as older accounts such as `Nek-` and `foo--bar` do.
-- Admit Telegram handles of 1–3 characters, such as Telegram's own `@gif`
-  bot, and reject two underscores in a row, as Telegram's TDLib does.
-- Admit WhatsApp handles that start with a digit or an underscore, as Meta
-  requires a letter anywhere, not first, and reject all the domain endings
-  that Meta lists, such as `.org` and `.edu`.
-- Count periods toward the 5 characters of a Facebook handle, such as
-  `j.doe`, as Facebook's help page doesn't exclude them.
-- Check Luma handles by Luma's documented rule, 3–15 ASCII letters, digits,
-  or underscores, instead of the 1–100 fallback, and compare them ignoring
-  ASCII case, as Luma does.
-- Check local.ai handles as local.ai's claim page does, 1–48 letters or
-  numbers in runs joined by single hyphens, instead of the 1–100 fallback,
-  and normalize them to lowercase, as local.ai does.
-- Compare Intro.co handles ignoring ASCII case, as Intro.co does.
+- `LumaHandle` takes 3–15 ASCII letters, digits, or underscores, as Luma's
+  help center says, instead of any 1–100 characters, and compares handles
+  ignoring ASCII case, as Luma does. A `usr-` ID isn't a handle.
+- `LocalaiHandle` takes 1–48 letters or numbers, in runs joined by single
+  hyphens, as local.ai's claim page checks, instead of any 1–100
+  characters, and normalizes handles to lowercase, as local.ai does.
+- `IntrocoHandle` compares handles ignoring ASCII case, as Intro.co does.
+- `TelegramHandle` rejects two underscores in a row, as Telegram's TDLib
+  does.
+- `WhatsappHandle` rejects every domain ending that Meta lists, such as
+  `.org` and `.edu`, not only `.com` and `.net`.
+- `MIN_LENGTH` and `MAX_LENGTH` change to match: 3–15 for Luma, 1–48 for
+  local.ai, and 1–32 for Telegram.
+- Each handle type's docs cite the sources of its rules, and say which of
+  the platform's rules apply only to a new handle, and so aren't checked.
+
+### Fixed
+- `GithubHandle` admits legacy handles that end in a hyphen or have two in
+  a row, such as `Nek-` and `foo--bar`.
+- `TelegramHandle` admits handles of 1–3 characters, such as that of
+  Telegram's own `@gif` bot, as TDLib does.
+- `WhatsappHandle` admits handles that start with a digit or an
+  underscore, as Meta requires a letter anywhere, not first.
+- `FacebookHandle` counts periods toward its 5-character minimum, so that
+  handles such as `j.doe` parse.
+- Each platform crate requires the same version of `known-types`, whose
+  handle helpers it uses: those of 0.1.5 required 0.1.4, which has none.
 
 ## 0.1.5 - 2026-09-13
 ### Changed

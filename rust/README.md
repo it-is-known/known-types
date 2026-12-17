@@ -104,7 +104,7 @@ Enable only specific features:
 
 ```toml
 [dependencies]
-known-types-x = { version = "0.1", default-features = false, features = ["alloc", "serde"] }
+known-types-x = { version = "0.2", default-features = false, features = ["alloc", "serde"] }
 ```
 
 <details>
