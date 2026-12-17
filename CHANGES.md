@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - Admit legacy GitHub handles that end in a hyphen or have two in a row,
   as older accounts such as `Nek-` and `foo--bar` do.
+- Admit Telegram handles of 1–3 characters, such as Telegram's own `@gif`
+  bot, and reject two underscores in a row, as Telegram's TDLib does.
 
 ## 0.1.5 - 2026-09-13
 ### Changed

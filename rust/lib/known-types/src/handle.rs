@@ -27,8 +27,9 @@
 //!
 //! `MIN_LENGTH` and `MAX_LENGTH` are inclusive representational bounds, not
 //! necessarily current registration limits. X accepts legacy handles up to 20
-//! characters despite a current registration maximum of 15; Telegram includes
-//! four-character collectible usernames. Intro.co, local.ai, and Luma use
+//! characters despite a current registration maximum of 15; Telegram accepts
+//! the handles of its own bots, which are shorter than those that users can
+//! register, as its client library does. Intro.co, local.ai, and Luma use
 //! documented 1–100 fallback bounds where an upstream contract is unavailable.
 //!
 //! Length counts Unicode scalar values after parser normalization, not UTF-8
