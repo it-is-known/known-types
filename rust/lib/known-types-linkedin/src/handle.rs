@@ -12,7 +12,10 @@ use percent_encoding::percent_decode_str;
 
 /// A LinkedIn handle (aka username).
 ///
-/// Contains 3–100 Unicode letters or numbers, or hyphens. The current 3–100
+/// Contains 3–100 Unicode letters or numbers, or hyphens, as
+/// [`char::is_alphanumeric`] tells them: the letters include the combining
+/// marks that Unicode deems alphabetic, such as the vowel signs in `हिंदी`,
+/// but no other marks, and a few symbols, such as `Ⓐ`. The current 3–100
 /// rule is also the widest legacy-compatible range found. Parsing trims outer
 /// whitespace and percent-decodes UTF-8 exactly once before validating length
 /// and characters. Malformed escapes and encoded whitespace are rejected.
@@ -88,6 +91,8 @@ fn test_linkedin_percent_decoding_and_length() {
         ("John%2DSmith", "John-Smith"),
         ("%E6%9D%8E%E5%B0%8F%E9%BE%8D", "李小龍"),
         ("%61%62%63", "abc"),
+        ("हिंदी", "हिंदी"),
+        ("Ⓐbc", "Ⓐbc"),
     ] {
         let handle: LinkedinHandle = input.parse().expect("valid handle");
         assert_eq!(handle.as_str(), stored);
@@ -145,6 +150,7 @@ fn test_linkedin_invalid_encoded_characters() {
         "abc%25FF",
         "abc%F0%9F%98%80",
         "abc\0",
+        "abe\u{301}",
         "https://linkedin.com/in/alice",
     ] {
         assert!(
