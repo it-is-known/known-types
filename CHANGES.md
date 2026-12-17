@@ -14,6 +14,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Admit WhatsApp handles that start with a digit or an underscore, as Meta
   requires a letter anywhere, not first, and reject all the domain endings
   that Meta lists, such as `.org` and `.edu`.
+- Count periods toward the 5 characters of a Facebook handle, such as
+  `j.doe`, as Facebook's help page doesn't exclude them.
 
 ## 0.1.5 - 2026-09-13
 ### Changed
