@@ -22,6 +22,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Check local.ai handles as local.ai's claim page does, 1–48 letters or
   numbers in runs joined by single hyphens, instead of the 1–100 fallback,
   and normalize them to lowercase, as local.ai does.
+- Compare Intro.co handles ignoring ASCII case, as Intro.co does.
 
 ## 0.1.5 - 2026-09-13
 ### Changed

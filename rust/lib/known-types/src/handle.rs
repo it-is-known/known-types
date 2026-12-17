@@ -40,8 +40,8 @@
 //!
 //! Equality, ordering, and hashing agree about identity. Some types lowercase
 //! their stored spelling; others preserve it while comparing case-insensitively.
-//! Facebook additionally ignores periods. The fallback type is
-//! case-sensitive. Consult the type's contract before using handles as keys.
+//! Facebook additionally ignores periods. Consult the type's contract before
+//! using handles as keys.
 //!
 //! # Integrations
 //!
