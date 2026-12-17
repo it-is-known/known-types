@@ -10,18 +10,29 @@ pub use known_types::handle::ParseHandleError;
 use known_types::handle::validate_length;
 use percent_encoding::percent_decode_str;
 
-/// A LinkedIn handle (aka username).
+/// A LinkedIn handle (aka username) of a member, as in `linkedin.com/in/{handle}`.
 ///
 /// Contains 3–100 Unicode letters or numbers, or hyphens, as
 /// [`char::is_alphanumeric`] tells them: the letters include the combining
 /// marks that Unicode deems alphabetic, such as the vowel signs in `हिंदी`,
-/// but no other marks, and a few symbols, such as `Ⓐ`. The current 3–100
-/// rule is also the widest legacy-compatible range found. Parsing trims outer
-/// whitespace and percent-decodes UTF-8 exactly once before validating length
-/// and characters. Malformed escapes and encoded whitespace are rejected.
-/// Spelling is preserved; equality, ordering, and hashing use Unicode case folding.
+/// but no other marks, and a few symbols, such as `Ⓐ`. LinkedIn's [help
+/// page][help] says that a custom URL "can be 3-100 characters long", without
+/// "spaces, symbols, special characters, or the word LinkedIn", and names no
+/// script; default URLs in the wild have Latin letters with diacritics, such
+/// as `cătălin-george-feștilă-05780a67`. The current 3–100 rule is also the
+/// widest legacy-compatible range found. The word `LinkedIn` isn't checked,
+/// as only a new custom URL can't have it.
 ///
-/// See <https://www.linkedin.com/help/linkedin/answer/a542685/manage-your-public-profile-url>.
+/// LinkedIn also serves a member's profile at their ID, as in
+/// `linkedin.com/in/ACoAA…`, which isn't a handle, though it may parse as
+/// one.
+///
+/// Parsing trims outer whitespace and percent-decodes UTF-8 exactly once
+/// before validating length and characters. Malformed escapes and encoded
+/// whitespace are rejected. Spelling is preserved; equality, ordering, and
+/// hashing use Unicode case folding, as LinkedIn ignores case in a custom
+/// URL. They don't normalize: LinkedIn's URLs use composed characters (NFC),
+/// and a handle with decomposed ones doesn't equal its composed form.
 ///
 /// Trimming precedes decoding: `%20alice%20` is rejected, not trimmed a second
 /// time. Invalid UTF-8, decoded spaces, slashes, and literal percent signs are
@@ -44,6 +55,8 @@ use percent_encoding::percent_decode_str;
 ///
 /// See the [shared handle contract](known_types::handle) for conversion and
 /// integration behavior. With `async-graphql`, the scalar is named `LinkedinHandle`.
+///
+/// [help]: https://www.linkedin.com/help/linkedin/answer/a542685/manage-your-public-profile-url
 #[derive(AsRef, Clone, Debug, Display, Eq)]
 pub struct LinkedinHandle(String);
 

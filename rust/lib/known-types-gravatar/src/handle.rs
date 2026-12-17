@@ -9,14 +9,20 @@ use derive_more::{AsRef, Display};
 pub use known_types::handle::ParseHandleError;
 use known_types::handle::{validate_ascii, validate_length};
 
-/// A Gravatar handle (aka username).
+/// A Gravatar handle (aka username), as in `gravatar.com/{handle}`.
 ///
-/// Gravatar shares WordPress.com usernames: 4–60 ASCII letters or digits,
-/// including at least one letter. The WordPress validation rule documents the
-/// same 4–60 range needed for legacy usernames. Parsing normalizes to lowercase.
+/// Gravatar shares WordPress.com usernames, and changing one changes the
+/// other: 4–60 ASCII letters or digits, including at least one letter, as
+/// WordPress's multisite validator, [`wpmu_validate_user_signup`][wpmu],
+/// checks, and as the messages of WordPress.com's own form match. Its banned
+/// names, such as `admin` or `www`, aren't checked. Whether some early
+/// WordPress.com accounts break these rules isn't known.
 ///
-/// See <https://support.gravatar.com/custom-domains/change-your-profile-url/>
-/// and <https://developer.wordpress.org/reference/functions/wpmu_validate_user_signup/>.
+/// Parsing normalizes to lowercase, as WordPress.com takes only lowercase
+/// letters, and Gravatar resolves a handle in any case.
+///
+/// See [changing your profile URL][gravatar] and WordPress.com's own
+/// [username validation][calypso].
 ///
 /// ```
 /// use known_types_gravatar::GravatarHandle;
@@ -29,6 +35,10 @@ use known_types::handle::{validate_ascii, validate_length};
 ///
 /// See the [shared handle contract](known_types::handle) for conversion and
 /// integration behavior. With `async-graphql`, the scalar is named `GravatarHandle`.
+///
+/// [wpmu]: https://developer.wordpress.org/reference/functions/wpmu_validate_user_signup/
+/// [gravatar]: https://support.gravatar.com/custom-domains/change-your-profile-url/
+/// [calypso]: https://github.com/Automattic/wp-calypso/blob/trunk/client/dashboard/account/profile/utils/username-validation.ts
 #[derive(AsRef, Clone, Debug, Display, Eq, Hash, Ord, PartialEq, PartialOrd)]
 pub struct GravatarHandle(String);
 
