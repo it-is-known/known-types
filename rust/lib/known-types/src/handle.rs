@@ -29,8 +29,8 @@
 //! necessarily current registration limits. X accepts legacy handles up to 20
 //! characters despite a current registration maximum of 15; Telegram accepts
 //! the handles of its own bots, which are shorter than those that users can
-//! register, as its client library does. Intro.co and local.ai use
-//! documented 1–100 fallback bounds where an upstream contract is unavailable.
+//! register, as its client library does. Intro.co uses documented 1–100
+//! fallback bounds, as no upstream contract for it is available.
 //!
 //! Length counts Unicode scalar values after parser normalization, not UTF-8
 //! bytes or grapheme clusters. Platforms accepting a displayed `@` remove it
@@ -40,7 +40,7 @@
 //!
 //! Equality, ordering, and hashing agree about identity. Some types lowercase
 //! their stored spelling; others preserve it while comparing case-insensitively.
-//! Facebook additionally ignores periods. The two fallback types are
+//! Facebook additionally ignores periods. The fallback type is
 //! case-sensitive. Consult the type's contract before using handles as keys.
 //!
 //! # Integrations

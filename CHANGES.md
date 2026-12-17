@@ -19,6 +19,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Check Luma handles by Luma's documented rule, 3–15 ASCII letters, digits,
   or underscores, instead of the 1–100 fallback, and compare them ignoring
   ASCII case, as Luma does.
+- Check local.ai handles as local.ai's claim page does, 1–48 letters or
+  numbers in runs joined by single hyphens, instead of the 1–100 fallback,
+  and normalize them to lowercase, as local.ai does.
 
 ## 0.1.5 - 2026-09-13
 ### Changed

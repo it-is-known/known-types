@@ -26,8 +26,8 @@ scaffolds: inspect `src/lib.rs` exports before assuming an API exists.
   its feature gates expand in calling crates, so update their manifests too.
 - Keep `Eq`/`Ord`/`Hash` consistent. Preserve platform spelling, case-folding and
   punctuation rules. Count Unicode scalar values after parser normalization.
-  Preserve legacy bounds: X 1–20, Telegram 1–32; Intro.co/local.ai 1–100
-  fallback bounds. Consult type rustdoc/tests before changing validation.
+  Preserve legacy bounds: X 1–20, Telegram 1–32; Intro.co 1–100 fallback
+  bounds. Consult type rustdoc/tests before changing validation.
 - LinkedIn trims outer whitespace, strictly percent-decodes UTF-8 once, then
   validates. Stored handles must parse and round-trip without changing spelling.
 - Put contracts, examples and upstream references in module/type rustdoc.
