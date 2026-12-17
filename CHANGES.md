@@ -16,6 +16,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   that Meta lists, such as `.org` and `.edu`.
 - Count periods toward the 5 characters of a Facebook handle, such as
   `j.doe`, as Facebook's help page doesn't exclude them.
+- Check Luma handles by Luma's documented rule, 3–15 ASCII letters, digits,
+  or underscores, instead of the 1–100 fallback, and compare them ignoring
+  ASCII case, as Luma does.
 
 ## 0.1.5 - 2026-09-13
 ### Changed

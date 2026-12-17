@@ -35,6 +35,7 @@ sqlx-sqlite = ["sqlx", "sqlx/sqlite"]
 
 [dependencies]
 known-types = { workspace = true }
+unicase = { workspace = true }
 derive_more = { workspace = true, features = ["as_ref", "display"] }
 
 # Interoperability:
