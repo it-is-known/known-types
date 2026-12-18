@@ -15,7 +15,7 @@ use known_types::handle::{validate_ascii, validate_length};
 /// states, and as every username observed does. Any user, with a username or
 /// without one, can also be reached by their ID, as in
 /// `luma.com/user/usr-{id}`, where `usr-` precedes 15 ASCII letters or
-/// digits, but an ID isn't a handle.
+/// digits, but an ID isn't a handle: see [`LumaId`](crate::LumaId).
 ///
 /// Spelling is preserved; equality, ordering, and hashing ignore ASCII case,
 /// as Luma's lookups do: `LKSLOKESH` finds the user `Lkslokesh`.

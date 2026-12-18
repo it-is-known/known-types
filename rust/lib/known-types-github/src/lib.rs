@@ -26,3 +26,6 @@ extern crate std;
 mod handle;
 #[cfg(feature = "alloc")]
 pub use handle::*;
+
+mod id;
+pub use id::*;

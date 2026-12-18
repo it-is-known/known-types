@@ -1,8 +1,10 @@
 // This is free and unencumbered software released into the public domain.
 
-//! Validated X (formerly Twitter) usernames.
+//! Validated X (formerly Twitter) usernames and IDs.
 //!
-//! `XHandle` is available with `alloc` (enabled by the default `std` feature).
+//! `XHandle` is available with `alloc` (enabled by the default `std` feature);
+//! `XId`, an integer, needs neither. See its [shared contract](known_types::id)
+//! for its integrations, which are much like a handle's.
 //! See the [shared handle contract](known_types::handle) for conversion, identity,
 //! and validation rules. The Serde, GraphQL, and SQLx recipes also apply to other
 //! platform handles, using their own parsing rules and GraphQL scalar names.
@@ -194,3 +196,6 @@ extern crate std;
 mod handle;
 #[cfg(feature = "alloc")]
 pub use handle::*;
+
+mod id;
+pub use id::*;

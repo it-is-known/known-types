@@ -1,15 +1,16 @@
 // This is free and unencumbered software released into the public domain.
 
-//! C type aliases and shared social-handle validation.
+//! C type aliases and shared validation of social handles and account IDs.
 //!
 //! - [`c`] provides C-compatible primitive aliases and borrowed C strings.
 //! - [`handle`] documents the common handle contract and provides validation
 //!   helpers and errors.
+//! - [`id`] does the same for the IDs that platforms give accounts.
 //!
 //! Platform types live in their own crates, such as
 //! [`known-types-x`](https://docs.rs/known-types-x) and
 //! [`known-types-linkedin`](https://docs.rs/known-types-linkedin); they are not
-//! re-exported here. Both modules in this crate work without default features
+//! re-exported here. The modules in this crate work without default features
 //! or heap allocation.
 //!
 //! ```
@@ -36,3 +37,4 @@ extern crate alloc;
 
 pub mod c;
 pub mod handle;
+pub mod id;
