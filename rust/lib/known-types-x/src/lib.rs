@@ -26,8 +26,10 @@
 //!
 //! # Serde
 //!
-//! Enable `serde` to encode handles as strings and validate on decode. For
-//! `no_std` applications, also enable `alloc` explicitly:
+//! Enable `serde` to encode handles as strings and IDs as integers, and to
+//! validate on decode, where JSON may give an ID as a string of its digits
+//! too, as X's API does. For `no_std` applications, also enable `alloc`
+//! explicitly:
 //!
 //! ```toml
 //! [dependencies]
@@ -38,12 +40,16 @@
 //! ```
 //! # #[cfg(all(feature = "alloc", feature = "serde"))]
 //! # {
-//! use known_types_x::XHandle;
+//! use known_types_x::{XHandle, XId};
 //!
 //! let handle: XHandle = serde_json::from_str(r#""@Some_User""#)?;
 //! assert_eq!(handle.as_str(), "Some_User");
 //! assert_eq!(serde_json::to_string(&handle)?, r#""Some_User""#);
 //! assert!(serde_json::from_str::<XHandle>(r#""bad handle""#).is_err());
+//!
+//! let jack: XId = serde_json::from_str(r#""12""#)?;
+//! assert_eq!(jack, serde_json::from_str("12")?);
+//! assert_eq!(serde_json::to_string(&jack)?, "12");
 //! # }
 //! # Ok::<(), serde_json::Error>(())
 //! ```
@@ -51,7 +57,9 @@
 //! # GraphQL
 //!
 //! The `async-graphql` feature enables `std` and works without `serde` on this
-//! crate. Scalars accept only strings and validate them with `FromStr`.
+//! crate. A handle's scalar accepts only a string, and an ID's an integer or
+//! a string of its digits, as a client in JavaScript can't represent every
+//! 64-bit integer; each validates it, and an ID is output as an integer.
 //!
 //! ```toml
 //! [dependencies]

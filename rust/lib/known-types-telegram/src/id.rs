@@ -26,6 +26,6 @@ pub use known_types::id::ParseIdError;
 ///
 /// [ids]: https://core.telegram.org/api/bots/ids
 #[derive(Clone, Copy, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
-pub struct TelegramId(i64);
+pub struct TelegramId(core::num::NonZeroI64);
 
 known_types::impl_integer_id!(TelegramId, "TelegramId");

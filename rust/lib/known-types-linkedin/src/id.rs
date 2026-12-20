@@ -22,6 +22,6 @@ pub use known_types::id::ParseIdError;
 /// integration behavior. With `async-graphql`, the scalar is named
 /// `LinkedinId`.
 #[derive(Clone, Copy, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
-pub struct LinkedinId(i64);
+pub struct LinkedinId(core::num::NonZeroI64);
 
 known_types::impl_integer_id!(LinkedinId, "LinkedinId");

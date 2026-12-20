@@ -25,6 +25,6 @@ pub use known_types::id::ParseIdError;
 /// [rest]: https://docs.github.com/en/rest/users/users#get-a-user
 /// [graphql]: https://docs.github.com/en/graphql/guides/using-global-node-ids
 #[derive(Clone, Copy, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
-pub struct GithubId(i64);
+pub struct GithubId(core::num::NonZeroI64);
 
 known_types::impl_integer_id!(GithubId, "GithubId");

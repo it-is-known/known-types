@@ -11,12 +11,46 @@
 //! # Integer IDs
 //!
 //! Most platforms give an account a positive integer, which every type keeps
-//! as an `i64`, from 1 to `i64::MAX`: that is how the platforms' own APIs and
-//! a PostgreSQL `bigint` take them. Such a type is `Copy`, and needs neither
-//! `alloc` nor `std`. It is constructed with [`FromStr`](core::str::FromStr)
-//! from decimal digits alone, without a sign or a leading zero, or with
-//! `TryFrom<i64>` or `TryFrom<u64>`; `get()` returns the integer, and
-//! `Display` prints it in decimal, which parses back to the same ID.
+//! as a nonzero `i64`, from 1 to `i64::MAX`: that is how the platforms' own
+//! APIs and a PostgreSQL `bigint` take them, and an `Option` of one takes no
+//! more space than the ID. Such a type is `Copy`, and needs neither `alloc`
+//! nor `std`. Only a valid ID can be constructed, so a value of the type is
+//! one, as parsed, rather than checked wherever it is used:
+//!
+//! - with [`FromStr`](core::str::FromStr), from decimal digits alone,
+//!   without a sign or a leading zero;
+//! - with `new()`, from an `i64`, or `TryFrom` any primitive integer type
+//!   (`i8` to `i128`, `u8` to `u128`, `isize`, and `usize`), or
+//!   `NonZeroI64` or `NonZeroU64`, failing with
+//!   [`ParseIdError::OutOfRange`] for zero, a negative, or more than
+//!   `i64::MAX`.
+//!
+//! `get()` returns the integer, as does `From` for `i64`, `i128`, `u64`,
+//! `u128`, `NonZeroI64`, and `NonZeroU64`, which hold every ID; `TryFrom`
+//! gives a narrower integer type, failing with
+//! [`TryFromIntError`](core::num::TryFromIntError) for an ID too large for
+//! it. `Display` prints the ID in decimal, which parses back to the same ID.
+//!
+//! ```
+//! # extern crate alloc;
+//! # #[derive(Clone, Copy, Debug, Eq, PartialEq)]
+//! # pub struct XId(core::num::NonZeroI64);
+//! # known_types::impl_integer_id!(XId, "XId");
+//! use core::num::NonZeroU64;
+//! # /*
+//! use known_types_x::XId;
+//! # */
+//!
+//! let jack = XId::try_from(12_u8)?;
+//! assert_eq!(jack, "12".parse()?);
+//! assert_eq!(i128::from(jack), 12);
+//! assert_eq!(NonZeroU64::from(jack).get(), 12);
+//! assert_eq!(u8::try_from(jack), Ok(12));
+//! assert!(XId::try_from(0_u128).is_err());
+//! assert!(XId::try_from(-12_i32).is_err());
+//! assert!(XId::try_from(u128::MAX).is_err());
+//! # Ok::<(), known_types::id::ParseIdError>(())
+//! ```
 //!
 //! # Text IDs
 //!
@@ -33,7 +67,7 @@
 //!
 //! Feature | Behavior
 //! --- | ---
-//! `serde` | An integer ID as an integer, and a text ID as a string.
+//! `serde` | An integer ID as an integer, and a text ID as a string. A human-readable format, such as JSON, may give an integer ID as a string of its digits too, as X's API does, and as a client in JavaScript must for one past 2<sup>53</sup>.
 //! `async-graphql` | A scalar named for the type, such as `XId`, and a connection cursor. An integer ID is output as an integer, and is input as one or as a string of its digits, as a client in JavaScript can't represent every 64-bit integer.
 //! `sqlx` | `Type`, `Encode`, and validating `Decode`: an integer ID over `i64` (e.g., `bigint`), and a text ID over `String`.
 //! `sqlx-postgres` | Arrays, as for handles.
@@ -106,6 +140,40 @@ pub const fn validate_positive(value: i64) -> Result<i64, ParseIdError> {
     }
 }
 
+/// Validate a positive integer ID, from 1 to `i64::MAX`, as the nonzero
+/// integer that an integer ID type keeps.
+///
+/// ```
+/// use known_types::id::{ParseIdError, positive};
+///
+/// assert_eq!(positive(12).map(|id| id.get()), Ok(12));
+/// assert_eq!(positive(0), Err(ParseIdError::OutOfRange));
+/// assert_eq!(positive(-12), Err(ParseIdError::OutOfRange));
+/// ```
+pub const fn positive(value: i64) -> Result<core::num::NonZeroI64, ParseIdError> {
+    match core::num::NonZeroI64::new(value) {
+        Some(id) if value > 0 => Ok(id),
+        _ => Err(ParseIdError::OutOfRange),
+    }
+}
+
+/// Validate a positive integer ID of any primitive integer type, from 1 to
+/// `i64::MAX`, as the nonzero integer that an integer ID type keeps.
+///
+/// ```
+/// use known_types::id::{ParseIdError, positive_from};
+///
+/// assert_eq!(positive_from(12_u8).map(|id| id.get()), Ok(12));
+/// assert_eq!(positive_from(0_u128), Err(ParseIdError::OutOfRange));
+/// assert_eq!(positive_from(u64::MAX), Err(ParseIdError::OutOfRange));
+/// ```
+pub fn positive_from<T: TryInto<i64>>(value: T) -> Result<core::num::NonZeroI64, ParseIdError> {
+    value
+        .try_into()
+        .map_err(|_| ParseIdError::OutOfRange)
+        .and_then(positive)
+}
+
 // Kept in one place so that a new integration cannot accidentally construct an
 // unchecked ID. Feature gates are evaluated in the invoking crate.
 #[doc(hidden)]
@@ -116,13 +184,16 @@ macro_rules! impl_integer_id {
             /// Returns the ID, if `value` is positive.
             #[must_use]
             pub const fn new(value: i64) -> Option<Self> {
-                if value > 0 { Some(Self(value)) } else { None }
+                match $crate::id::positive(value) {
+                    Ok(id) => Some(Self(id)),
+                    Err(_) => None,
+                }
             }
 
             /// Returns the ID as an integer, which is positive.
             #[must_use]
             pub const fn get(self) -> i64 {
-                self.0
+                self.0.get()
             }
         }
 
@@ -136,52 +207,115 @@ macro_rules! impl_integer_id {
             type Err = $crate::id::ParseIdError;
 
             fn from_str(input: &str) -> Result<Self, Self::Err> {
-                $crate::id::parse_positive_decimal(input).map(Self)
+                $crate::id::parse_positive_decimal(input)
+                    .and_then($crate::id::positive)
+                    .map(Self)
             }
         }
 
-        impl TryFrom<i64> for $id {
+        $crate::impl_integer_id_from!($id: i8, i16, i32, i64, i128, isize, u8, u16, u32, u64, u128, usize);
+
+        impl TryFrom<core::num::NonZeroI64> for $id {
             type Error = $crate::id::ParseIdError;
 
-            fn try_from(value: i64) -> Result<Self, Self::Error> {
-                $crate::id::validate_positive(value).map(Self)
+            fn try_from(value: core::num::NonZeroI64) -> Result<Self, Self::Error> {
+                Self::try_from(value.get())
             }
         }
 
-        impl TryFrom<u64> for $id {
+        impl TryFrom<core::num::NonZeroU64> for $id {
             type Error = $crate::id::ParseIdError;
 
-            fn try_from(value: u64) -> Result<Self, Self::Error> {
-                let value =
-                    i64::try_from(value).map_err(|_| $crate::id::ParseIdError::OutOfRange)?;
-                Self::try_from(value)
+            fn try_from(value: core::num::NonZeroU64) -> Result<Self, Self::Error> {
+                Self::try_from(value.get())
             }
         }
 
         impl From<$id> for i64 {
             fn from(id: $id) -> Self {
-                id.0
+                id.0.get()
+            }
+        }
+
+        impl From<$id> for i128 {
+            fn from(id: $id) -> Self {
+                id.0.get().into()
             }
         }
 
         impl From<$id> for u64 {
             fn from(id: $id) -> Self {
+                id.0.get().unsigned_abs()
+            }
+        }
+
+        impl From<$id> for u128 {
+            fn from(id: $id) -> Self {
+                id.0.get().unsigned_abs().into()
+            }
+        }
+
+        impl From<$id> for core::num::NonZeroI64 {
+            fn from(id: $id) -> Self {
+                id.0
+            }
+        }
+
+        impl From<$id> for core::num::NonZeroU64 {
+            fn from(id: $id) -> Self {
                 id.0.unsigned_abs()
             }
         }
 
+        $crate::impl_integer_id_into!($id: i8, i16, i32, isize, u8, u16, u32, usize);
+
         #[cfg(feature = "serde")]
         impl serde::Serialize for $id {
             fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-                serializer.serialize_i64(self.0)
+                serializer.serialize_i64(self.0.get())
             }
         }
 
         #[cfg(feature = "serde")]
         impl<'de> serde::Deserialize<'de> for $id {
             fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
-                let value = <i64 as serde::Deserialize>::deserialize(deserializer)?;
-                Self::try_from(value).map_err(serde::de::Error::custom)
+                struct Visitor;
+
+                impl serde::de::Visitor<'_> for Visitor {
+                    type Value = $id;
+
+                    fn expecting(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+                        f.write_str("a positive integer, or a string of its decimal digits")
+                    }
+
+                    fn visit_i64<E: serde::de::Error>(self, value: i64) -> Result<$id, E> {
+                        $id::try_from(value).map_err(E::custom)
+                    }
+
+                    fn visit_u64<E: serde::de::Error>(self, value: u64) -> Result<$id, E> {
+                        $id::try_from(value).map_err(E::custom)
+                    }
+
+                    fn visit_i128<E: serde::de::Error>(self, value: i128) -> Result<$id, E> {
+                        $id::try_from(value).map_err(E::custom)
+                    }
+
+                    fn visit_u128<E: serde::de::Error>(self, value: u128) -> Result<$id, E> {
+                        $id::try_from(value).map_err(E::custom)
+                    }
+
+                    fn visit_str<E: serde::de::Error>(self, input: &str) -> Result<$id, E> {
+                        input.parse().map_err(E::custom)
+                    }
+                }
+
+                // A format that isn't self-describing, such as a binary one,
+                // can't be asked which it has, and has an integer.
+                if deserializer.is_human_readable() {
+                    deserializer.deserialize_any(Visitor)
+                } else {
+                    deserializer.deserialize_i64(Visitor)
+                }
             }
         }
 
@@ -214,7 +348,7 @@ macro_rules! impl_integer_id {
             }
 
             fn to_value(&self) -> async_graphql::Value {
-                async_graphql::Value::Number(self.0.into())
+                async_graphql::Value::Number(self.0.get().into())
             }
         }
 
@@ -265,15 +399,15 @@ macro_rules! impl_integer_id {
                 &self,
                 buf: &mut DB::ArgumentBuffer,
             ) -> Result<sqlx::encode::IsNull, sqlx::error::BoxDynError> {
-                <i64 as sqlx::Encode<DB>>::encode_by_ref(&self.0, buf)
+                <i64 as sqlx::Encode<DB>>::encode_by_ref(&self.0.get(), buf)
             }
 
             fn produces(&self) -> Option<DB::TypeInfo> {
-                <i64 as sqlx::Encode<DB>>::produces(&self.0)
+                <i64 as sqlx::Encode<DB>>::produces(&self.0.get())
             }
 
             fn size_hint(&self) -> usize {
-                <i64 as sqlx::Encode<DB>>::size_hint(&self.0)
+                <i64 as sqlx::Encode<DB>>::size_hint(&self.0.get())
             }
         }
 
@@ -298,23 +432,84 @@ macro_rules! impl_integer_id {
 
             #[test]
             fn bounds_and_conversions() {
+                use core::num::{NonZeroI64, NonZeroU64};
+
                 for value in [1, 12, i64::MAX] {
                     let id = $id::new(value).expect("valid ID");
                     assert_eq!(id.get(), value);
                     assert_eq!(i64::from(id), value);
+                    assert_eq!(i128::from(id), i128::from(value));
                     assert_eq!(u64::from(id), value as u64);
+                    assert_eq!(u128::from(id), value as u128);
+                    assert_eq!(NonZeroI64::from(id).get(), value);
+                    assert_eq!(NonZeroU64::from(id).get(), value as u64);
                     assert_eq!($id::try_from(value), Ok(id));
                     assert_eq!($id::try_from(value as u64), Ok(id));
+                    assert_eq!($id::try_from(i128::from(value)), Ok(id));
+                    assert_eq!($id::try_from(value as u128), Ok(id));
+                    assert_eq!($id::try_from(NonZeroI64::from(id)), Ok(id));
+                    assert_eq!($id::try_from(NonZeroU64::from(id)), Ok(id));
                     assert_eq!(id.to_string().parse::<$id>(), Ok(id));
                 }
                 for value in [i64::MIN, -1, 0] {
                     assert_eq!($id::new(value), None);
                     assert_eq!($id::try_from(value), Err(ParseIdError::OutOfRange));
+                    assert_eq!($id::try_from(i128::from(value)), Err(ParseIdError::OutOfRange));
                 }
-                assert_eq!($id::try_from(0_u64), Err(ParseIdError::OutOfRange));
+                let negative = NonZeroI64::new(-12).expect("nonzero");
+                assert_eq!($id::try_from(negative), Err(ParseIdError::OutOfRange));
+                let large = NonZeroU64::new(i64::MAX as u64 + 1).expect("nonzero");
+                assert_eq!($id::try_from(large), Err(ParseIdError::OutOfRange));
+                for value in [0, i64::MAX as u64 + 1, u64::MAX] {
+                    assert_eq!($id::try_from(value), Err(ParseIdError::OutOfRange));
+                }
+                for value in [i128::MIN, i128::from(i64::MAX) + 1, i128::MAX] {
+                    assert_eq!($id::try_from(value), Err(ParseIdError::OutOfRange));
+                }
+                for value in [0, i64::MAX as u128 + 1, u128::MAX] {
+                    assert_eq!($id::try_from(value), Err(ParseIdError::OutOfRange));
+                }
+            }
+
+            #[test]
+            fn narrower_integers_convert_where_they_fit() {
+                let small = $id::new(12).expect("valid ID");
+                assert_eq!($id::try_from(12_i8), Ok(small));
+                assert_eq!($id::try_from(12_i16), Ok(small));
+                assert_eq!($id::try_from(12_i32), Ok(small));
+                assert_eq!($id::try_from(12_isize), Ok(small));
+                assert_eq!($id::try_from(12_u8), Ok(small));
+                assert_eq!($id::try_from(12_u16), Ok(small));
+                assert_eq!($id::try_from(12_u32), Ok(small));
+                assert_eq!($id::try_from(12_usize), Ok(small));
+                assert_eq!($id::try_from(i8::MIN), Err(ParseIdError::OutOfRange));
+                assert_eq!($id::try_from(0_u8), Err(ParseIdError::OutOfRange));
+                assert_eq!($id::try_from(-1_i32), Err(ParseIdError::OutOfRange));
+                assert_eq!($id::try_from(0_usize), Err(ParseIdError::OutOfRange));
+                assert_eq!($id::try_from(u32::MAX).map($id::get), Ok(i64::from(u32::MAX)));
+
+                assert_eq!(i8::try_from(small), Ok(12));
+                assert_eq!(i16::try_from(small), Ok(12));
+                assert_eq!(i32::try_from(small), Ok(12));
+                assert_eq!(isize::try_from(small), Ok(12));
+                assert_eq!(u8::try_from(small), Ok(12));
+                assert_eq!(u16::try_from(small), Ok(12));
+                assert_eq!(u32::try_from(small), Ok(12));
+                assert_eq!(usize::try_from(small), Ok(12));
+                let large = $id::new(i64::from(u32::MAX) + 1).expect("valid ID");
+                assert!(i8::try_from(large).is_err());
+                assert!(i16::try_from(large).is_err());
+                assert!(i32::try_from(large).is_err());
+                assert!(u8::try_from(large).is_err());
+                assert!(u16::try_from(large).is_err());
+                assert!(u32::try_from(large).is_err());
+            }
+
+            #[test]
+            fn an_option_takes_no_more_space() {
                 assert_eq!(
-                    $id::try_from(i64::MAX as u64 + 1),
-                    Err(ParseIdError::OutOfRange)
+                    core::mem::size_of::<Option<$id>>(),
+                    core::mem::size_of::<i64>()
                 );
             }
 
@@ -346,10 +541,17 @@ macro_rules! impl_integer_id {
 
                 let id = $id::deserialize(I64Deserializer::<Error>::new(12)).expect("valid ID");
                 assert_eq!(id.get(), 12);
+                assert_eq!($id::deserialize(U64Deserializer::<Error>::new(12)), Ok(id));
+                assert_eq!($id::deserialize(StrDeserializer::<Error>::new("12")), Ok(id));
                 assert!($id::deserialize(I64Deserializer::<Error>::new(0)).is_err());
                 assert!($id::deserialize(I64Deserializer::<Error>::new(-12)).is_err());
                 assert!($id::deserialize(U64Deserializer::<Error>::new(u64::MAX)).is_err());
-                assert!($id::deserialize(StrDeserializer::<Error>::new("12")).is_err());
+                for input in ["", "0", "012", "+12", "-12", " 12", "12.0", "9223372036854775808"] {
+                    assert!(
+                        $id::deserialize(StrDeserializer::<Error>::new(input)).is_err(),
+                        "{input:?}"
+                    );
+                }
             }
 
             #[cfg(feature = "async-graphql")]
@@ -380,6 +582,42 @@ macro_rules! impl_integer_id {
                 assert!($id::decode_cursor("0").is_err());
             }
         }
+    };
+}
+
+// Every integer type that an integer ID may be constructed from, as long as it
+// is positive and at most `i64::MAX`.
+#[doc(hidden)]
+#[macro_export]
+macro_rules! impl_integer_id_from {
+    ($id:ident: $($integer:ty),+) => {
+        $(
+            impl TryFrom<$integer> for $id {
+                type Error = $crate::id::ParseIdError;
+
+                fn try_from(value: $integer) -> Result<Self, Self::Error> {
+                    $crate::id::positive_from(value).map(Self)
+                }
+            }
+        )+
+    };
+}
+
+// Every integer type narrower than an `i64`, or that may be on some target,
+// which an integer ID converts to if it fits.
+#[doc(hidden)]
+#[macro_export]
+macro_rules! impl_integer_id_into {
+    ($id:ident: $($integer:ty),+) => {
+        $(
+            impl TryFrom<$id> for $integer {
+                type Error = core::num::TryFromIntError;
+
+                fn try_from(id: $id) -> Result<Self, Self::Error> {
+                    <$integer>::try_from(id.get())
+                }
+            }
+        )+
     };
 }
 

@@ -5,6 +5,24 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## Unreleased
+### Added
+- The integer ID types convert from every primitive integer type, from
+  `i8` to `i128`, `u8` to `u128`, `isize`, and `usize`, and from
+  `NonZeroI64` and `NonZeroU64`, failing for zero, a negative, or more
+  than `i64::MAX`. They convert to `i128`, `u128`, `NonZeroI64`, and
+  `NonZeroU64` too, beside `i64` and `u64`, and to a narrower type, for an
+  ID that fits it.
+- `known_types::id::positive` and `positive_from`, which validate an
+  integer ID as the `NonZeroI64` that the types keep.
+
+### Changed
+- With Serde, a human-readable format, such as JSON, may give an integer
+  ID as a string of its digits, as X's API does, and as GraphQL already
+  took one; a binary format still gives an integer.
+- An integer ID keeps a `NonZeroI64`, so that an `Option` of one takes no
+  more space than the ID.
+
 ## 0.2.1 - 2026-12-18
 ### Added
 - `XId`, `GithubId`, `InstagramId`, `LinkedinId`, and `TelegramId`, the

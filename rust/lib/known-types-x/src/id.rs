@@ -31,6 +31,6 @@ pub use known_types::id::ParseIdError;
 /// [`jack`]: https://x.com/jack
 /// [x-ids]: https://docs.x.com/resources/fundamentals/x-ids
 #[derive(Clone, Copy, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
-pub struct XId(i64);
+pub struct XId(core::num::NonZeroI64);
 
 known_types::impl_integer_id!(XId, "XId");

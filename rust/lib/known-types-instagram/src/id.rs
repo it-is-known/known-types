@@ -22,6 +22,6 @@ pub use known_types::id::ParseIdError;
 ///
 /// [`instagram`]: https://www.instagram.com/instagram/
 #[derive(Clone, Copy, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
-pub struct InstagramId(i64);
+pub struct InstagramId(core::num::NonZeroI64);
 
 known_types::impl_integer_id!(InstagramId, "InstagramId");

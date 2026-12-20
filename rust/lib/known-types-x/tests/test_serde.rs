@@ -2,7 +2,7 @@
 
 #![cfg(all(feature = "alloc", feature = "serde"))]
 
-use known_types_x::XHandle;
+use known_types_x::{XHandle, XId};
 
 #[test]
 fn test_serde_validates_and_preserves_case() {
@@ -33,5 +33,43 @@ fn test_serde_validates_and_preserves_case() {
     }
     for json in ["null", "42", "true", "[]", "{}"] {
         assert!(serde_json::from_str::<XHandle>(json).is_err());
+    }
+}
+
+#[test]
+fn test_serde_takes_an_id_as_an_integer_or_its_digits() {
+    let jack: XId = serde_json::from_str("12").expect("valid ID");
+    assert_eq!(jack.get(), 12);
+    assert_eq!(serde_json::from_str::<XId>(r#""12""#).ok(), Some(jack));
+    assert_eq!(serde_json::to_string(&jack).expect("serialize ID"), "12");
+    let largest: XId = serde_json::from_str(r#""9223372036854775807""#).expect("valid ID");
+    assert_eq!(largest.get(), i64::MAX);
+    assert_eq!(
+        serde_json::to_string(&largest).expect("serialize ID"),
+        "9223372036854775807"
+    );
+
+    for json in [
+        "0",
+        "-12",
+        "12.0",
+        "12.5",
+        "9223372036854775808",
+        "18446744073709551616",
+        r#""""#,
+        r#""0""#,
+        r#""012""#,
+        r#""-12""#,
+        r#""12 ""#,
+        r#""1e3""#,
+        "null",
+        "true",
+        "[12]",
+        "{}",
+    ] {
+        assert!(
+            serde_json::from_str::<XId>(json).is_err(),
+            "accepted {json}"
+        );
     }
 }
