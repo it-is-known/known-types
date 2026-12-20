@@ -31,3 +31,8 @@ pub use handle::*;
 mod id;
 #[cfg(feature = "alloc")]
 pub use id::*;
+
+#[cfg(feature = "alloc")]
+mod key;
+#[cfg(feature = "alloc")]
+pub use key::*;

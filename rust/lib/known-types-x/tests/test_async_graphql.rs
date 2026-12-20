@@ -8,7 +8,7 @@ use async_graphql::{
     connection::{self, Connection, CursorType, Edge},
     value,
 };
-use known_types_x::XHandle;
+use known_types_x::{XHandle, XKey};
 
 #[derive(InputObject)]
 struct HandlesInput {
@@ -223,5 +223,69 @@ fn test_connection_query() {
             .execute(r#"{ handleConnection(after: "bad-handle") { edges { cursor } } }"#)
             .await;
         assert!(!response.errors.is_empty());
+    });
+}
+
+struct KeyQuery;
+
+#[Object]
+impl KeyQuery {
+    /// What the key names the account by: its ID, if the key has it, which
+    /// wins over its handle.
+    async fn account(&self, key: XKey) -> String {
+        match (key.id(), key.handle()) {
+            (Some(id), _) => format!("id {id}"),
+            (None, Some(handle)) => format!("handle {}", handle.as_str()),
+            (None, None) => unreachable!("a key has a handle, an ID, or both"),
+        }
+    }
+}
+
+#[test]
+fn test_key_literals_and_variables() {
+    futures_executor::block_on(async {
+        let schema = Schema::new(KeyQuery, EmptyMutation, EmptySubscription);
+        let sdl = schema.sdl();
+        assert!(sdl.contains("input XKey {"), "{sdl}");
+        assert!(sdl.contains("account(key: XKey!): String!"), "{sdl}");
+
+        for (query, expected) in [
+            (r#"{ account(key: {handle: "@jack"}) }"#, "handle jack"),
+            ("{ account(key: {id: 12}) }", "id 12"),
+            (r#"{ account(key: {id: "12"}) }"#, "id 12"),
+            (r#"{ account(key: {handle: "jack", id: 12}) }"#, "id 12"),
+        ] {
+            let response = schema.execute(query).await;
+            assert!(response.errors.is_empty(), "{query}: {:?}", response.errors);
+            assert_eq!(response.data, value!({"account": expected}), "{query}");
+        }
+
+        let query = "query($key: XKey!) { account(key: $key) }";
+        for (variables, expected) in [
+            (value!({"key": {"handle": "jack"}}), "handle jack"),
+            (value!({"key": {"id": 12}}), "id 12"),
+            (value!({"key": {"id": "12"}}), "id 12"),
+        ] {
+            let request = Request::new(query).variables(Variables::from_value(variables));
+            let response = schema.execute(request).await;
+            assert!(response.errors.is_empty(), "{:?}", response.errors);
+            assert_eq!(response.data, value!({"account": expected}));
+        }
+
+        for query in [
+            "{ account(key: {}) }",
+            "{ account(key: {handle: null, id: null}) }",
+            "{ account(key: {id: 0}) }",
+            r#"{ account(key: {handle: "not a handle"}) }"#,
+            r#"{ account(key: {name: "jack"}) }"#,
+        ] {
+            let response = schema.execute(query).await;
+            assert!(!response.errors.is_empty(), "accepted {query}");
+        }
+        let request = Request::new(query).variables(Variables::from_value(value!({"key": {}})));
+        let response = schema.execute(request).await;
+        assert_eq!(response.errors.len(), 1, "{:?}", response.errors);
+        let message = &response.errors[0].message;
+        assert!(message.contains(known_types::key::NO_KEY), "{message}");
     });
 }

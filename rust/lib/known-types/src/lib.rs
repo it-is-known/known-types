@@ -6,6 +6,8 @@
 //! - [`handle`] documents the common handle contract and provides validation
 //!   helpers and errors.
 //! - [`id`] does the same for the IDs that platforms give accounts.
+//! - [`key`] does the same for the keys that name an account by its handle,
+//!   its ID, or both.
 //!
 //! Platform types live in their own crates, such as
 //! [`known-types-x`](https://docs.rs/known-types-x) and
@@ -38,3 +40,4 @@ extern crate alloc;
 pub mod c;
 pub mod handle;
 pub mod id;
+pub mod key;

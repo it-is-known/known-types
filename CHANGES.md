@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 ### Added
+- `XKey`, `GithubKey`, `InstagramKey`, `LinkedinKey`, `LumaKey`, and
+  `TelegramKey`, which name an account by its handle, its ID, or both, in
+  which case the ID wins. Each is an enum of those three, so none is
+  empty. With Serde, a key is an object of a `handle`, an `id`, or both,
+  and with GraphQL, an input object, such as `input XKey`.
+- `known_types::key`, which documents what these key types share.
 - The integer ID types convert from every primitive integer type, from
   `i8` to `i128`, `u8` to `u128`, `isize`, and `usize`, and from
   `NonZeroI64` and `NonZeroU64`, failing for zero, a negative, or more

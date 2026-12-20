@@ -947,6 +947,7 @@ dependencies = [
  "libsql",
  "musli",
  "serde",
+ "serde_json",
  "sqlx",
  "unicase",
 ]
@@ -1024,6 +1025,7 @@ dependencies = [
  "libsql",
  "musli",
  "serde",
+ "serde_json",
  "sqlx",
 ]
 
@@ -1085,6 +1087,7 @@ dependencies = [
  "libsql",
  "musli",
  "serde",
+ "serde_json",
  "sqlx",
  "unicase",
 ]
@@ -1150,6 +1153,7 @@ dependencies = [
  "libsql",
  "musli",
  "serde",
+ "serde_json",
  "sqlx",
  "unicase",
 ]
