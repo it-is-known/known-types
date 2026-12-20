@@ -6,7 +6,7 @@ default-members = ["lib/*"]
 resolver = "2"
 
 [workspace.package]
-version = "0.2.1"
+version = "0.2.2"
 authors = ["Arto Bendiken"]
 edition = "2024"
 rust-version = "1.94"
@@ -27,7 +27,7 @@ categories = [
 publish = true
 
 [workspace.dependencies]
-known-types = { version = "0.2.1", path = "lib/known-types", default-features = false }
+known-types = { version = "0.2.2", path = "lib/known-types", default-features = false }
 
 async-graphql = { version = "7.2", default-features = false, features = [] }
 borsh = { version = "1.8", default-features = false, features = ["derive"] }

@@ -5,7 +5,7 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## Unreleased
+## 0.2.2 - 2026-12-20
 ### Added
 - `XKey`, `GithubKey`, `InstagramKey`, `LinkedinKey`, `LumaKey`, and
   `TelegramKey`, which name an account by its handle, its ID, or both, in
@@ -27,7 +27,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   ID as a string of its digits, as X's API does, and as GraphQL already
   took one; a binary format still gives an integer.
 - An integer ID keeps a `NonZeroI64`, so that an `Option` of one takes no
-  more space than the ID.
+  more space than the ID. The macro that defines the ID types changes to
+  match, so each platform crate requires the same version of
+  `known-types`.
 
 ## 0.2.1 - 2026-12-18
 ### Added
