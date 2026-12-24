@@ -1136,10 +1136,14 @@ version = "0.2.2"
 dependencies = [
  "async-graphql",
  "borsh",
+ "derive_more",
+ "known-types",
  "libsql",
  "musli",
  "serde",
+ "serde_json",
  "sqlx",
+ "unicase",
 ]
 
 [[package]]

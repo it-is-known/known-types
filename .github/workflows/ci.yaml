@@ -39,6 +39,7 @@ jobs:
           -p known-types-linkedin
           -p known-types-localai
           -p known-types-luma
+          -p known-types-reddit
           -p known-types-telegram
           -p known-types-whatsapp
 
@@ -72,6 +73,7 @@ jobs:
           -p known-types-linkedin
           -p known-types-localai
           -p known-types-luma
+          -p known-types-reddit
           -p known-types-telegram
           -p known-types-whatsapp
 
