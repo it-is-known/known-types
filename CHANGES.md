@@ -5,15 +5,6 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## Unreleased
-### Added
-- `known-types-reddit`, with `RedditHandle`, which takes 3–20 ASCII
-  letters, digits, underscores, or hyphens, as Reddit's signup does, and
-  compares handles ignoring ASCII case, as Reddit's lookups do; and
-  `RedditId`, an account's ID in base 36, such as `6wfg`, which takes
-  lowercase letters and digits without a leading zero, from `1` to
-  `i64::MAX`. Each has the integrations of the other platforms' types.
-
 ## 0.2.2 - 2026-12-20
 ### Added
 - `XKey`, `GithubKey`, `InstagramKey`, `LinkedinKey`, `LumaKey`, and
@@ -30,6 +21,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   ID that fits it.
 - `known_types::id::positive` and `positive_from`, which validate an
   integer ID as the `NonZeroI64` that the types keep.
+- `known-types-reddit`, published on 2026-12-23, with `RedditHandle`,
+  which takes 3–20 ASCII letters, digits, underscores, or hyphens, as
+  Reddit's signup does, and compares handles ignoring ASCII case, as
+  Reddit's lookups do; `RedditId`, an account's ID in base 36, such as
+  `6wfg`, which takes lowercase letters and digits without a leading
+  zero, from `1` to `i64::MAX`; and `RedditKey`. Each has the
+  integrations of the other platforms' types.
 
 ### Changed
 - With Serde, a human-readable format, such as JSON, may give an integer
