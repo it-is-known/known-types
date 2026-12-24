@@ -1131,6 +1131,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "known-types-reddit"
+version = "0.2.2"
+dependencies = [
+ "async-graphql",
+ "borsh",
+ "libsql",
+ "musli",
+ "serde",
+ "sqlx",
+]
+
+[[package]]
 name = "known-types-rubygems"
 version = "0.2.2"
 dependencies = [
